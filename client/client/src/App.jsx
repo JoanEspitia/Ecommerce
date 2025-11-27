@@ -16,10 +16,36 @@ function App() {
       .catch(err => console.error("Error cargando productos:", err));
   }, []);
 
-  const addToCart = (product) => {
-    setCart([...cart, product]);
-    alert(`¡${product.name} agregado al carrito!`);
-  };
+ const addToCart = (product) => {
+  setCart(prev => {
+    const exists = prev[product.id];
+    return {
+      ...prev,
+      [product.id]: exists
+        ? { ...exists, quantity: exists.quantity + 1 }
+        : { ...product, quantity: 1 }
+    };
+  });
+};
+
+const removeFromCart = (product) => {
+  setCart(prev => {
+    const exists = prev[product.id];
+    if (!exists) return prev;
+
+    if (exists.quantity === 1) {
+      const updated = { ...prev };
+      delete updated[product.id];
+      return updated;
+    }
+
+    return {
+      ...prev,
+      [product.id]: { ...exists, quantity: exists.quantity - 1 }
+    };
+  });
+};
+
 
   return (
     <div className="min-h-screen">
@@ -44,7 +70,14 @@ function App() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {products.map(product => (
-              <ProductCard key={product._id} product={product} addToCart={addToCart} />
+              <ProductCard 
+                key={product.id}
+                product={product} 
+                cart={cart}
+                addToCart={addToCart} 
+                removeFromCart={removeFromCart}
+          />
+
             ))}
           </div>
         )}
